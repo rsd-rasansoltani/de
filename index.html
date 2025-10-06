@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>دیکشنری — Rasan Design</title>
+  <meta name="description" content="دیکشنری آفلاین/آنلاین ساده و سریع — ترجمه با دکمه مجزا" />
+  <style>
+    :root{
+      --bg:#f7fbff; --card:#ffffff; --muted:#556; --accent:#1f6fb8; --radius:12px; --shadow:0 6px 18px rgba(31,111,184,0.08);
+    }
+    *{box-sizing:border-box;font-family: "Vazirmatn", system-ui, -apple-system, 'Segoe UI', Roboto, Arial;}
+    html,body{height:100%;margin:0;background:var(--bg);color:#172022}
+    .app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .panel{width:100%;max-width:980px;background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:360px 1fr;gap:14px}
+
+    /* left */
+    .left{display:flex;flex-direction:column;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:48px;height:48px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{margin:0;font-size:16px;color:var(--accent)}
+    .muted{color:var(--muted);font-size:13px}
+
+    .searchBox{display:flex;gap:8px;align-items:center}
+    .inputWrap{flex:1;position:relative}
+    input[type=text]{width:100%;padding:12px 40px 12px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:#fbfeff;font-size:14px}
+    .iconBtn{position:absolute;left:8px;top:8px;bottom:8px;border-radius:8px;padding:6px 8px;display:flex;align-items:center;justify-content:center}
+    .actions{display:flex;gap:8px}
+    button{background:transparent;border:1px solid rgba(31,111,184,0.12);padding:8px 10px;border-radius:9px;cursor:pointer}
+
+    .suggestions{padding:8px;border-radius:10px;max-height:300px;overflow:auto;border:1px dashed rgba(31,111,184,0.06)}
+    .s-item{padding:8px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+    .s-item:hover{background:rgba(31,111,184,0.04)}
+
+    /* right */
+    .result{padding:14px;border-radius:10px;background:linear-gradient(180deg,#fff,#f7fbff);min-height:420px;display:flex;flex-direction:column;gap:12px}
+    .topHead{display:flex;justify-content:space-between;align-items:center}
+    .wordTitle h2{margin:0;font-size:24px}
+    .phon{font-size:13px;color:var(--muted)}
+    .chip{padding:6px 10px;border-radius:999px;border:1px solid rgba(31,111,184,0.12);font-size:13px}
+
+    .meanings{display:flex;flex-direction:column;gap:10px;overflow:auto;padding-right:6px}
+    .meaning{padding:12px;border-radius:8px;background:#fbfeff;border:1px solid rgba(31,111,184,0.04)}
+    .pos{font-weight:700;margin-bottom:6px}
+    .definition{margin-bottom:6px}
+    .example{font-style:italic;color:var(--muted)}
+
+    .controlsRow{display:flex;gap:8px;align-items:center}
+
+    footer{display:flex;justify-content:space-between;align-items:center;padding-top:8px;color:var(--muted);font-size:13px}
+
+    @media(max-width:900px){.panel{grid-template-columns:1fr}.left{order:2}.result{order:1}}
+
+        .result {
+    direction: ltr;       /* کل محتوا چپ چین بشه */
+    text-align: left;     /* متن‌ها هم چپ‌چین */
+    }
+    .result .meaning {
+    direction: ltr;       /* معنی‌ها و مثال‌ها هم چپ‌چین */
+    text-align: left;
+    }
+    .result .definition, 
+    .result .example, 
+    .result .pos {
+    text-align: left;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="panel" role="application" aria-label="دیکشنری">
+      <div class="left">
+        <div class="brand">
+          <div class="logo">M</div>
+          <div>
+            <h1>MehrLex - V1.0.0</h1>
+            <div class="muted">RasanDesign Dictionary</div>
+          </div>
+        </div>
+
+        <div class="searchBox">
+          <div class="inputWrap">
+            <div class="iconBtn" title="شنیدن"></div>
+            <input id="q" type="text" placeholder="یک لغت وارد کنید... (Enter برای جستجو)" aria-label="جستجوی لغت" autocomplete="off">
+          </div>
+          <div class="actions"></div>
+        </div>
+
+        <div class="suggestions" id="suggestions" role="listbox" aria-label="پیشنهادها">
+          <div class="muted">پیشنهادها هنگام تایپ نمایش داده می‌شوند...</div>
+        </div>
+      </div>
+
+      <div class="result" id="resultArea">
+        <div class="topHead">
+          <div class="wordTitle">
+            <div>
+              <h2 id="wordTitle">یک لغت را جستجو کنید</h2>
+              <div class="phon muted" id="phonetic"></div>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="chip" id="langChip">EN → FA</div>
+            <div class="controlsRow">
+              <button id="playBtn" title="پخش تلفظ">🔊</button>
+              <button id="copyBtn" title="کپی">📋</button>
+              <button id="translateBtn" title="ترجمه سریع">ترجمه</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="meanings" id="meanings">
+          <div class="muted">معنی‌ها اینجا نمایش داده می‌شوند.</div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px">
+          <div>
+            <button id="shareBtn">اشتراک</button>
+            <button id="savePDF">ذخیره PDF</button>
+          </div>
+        </div>
+
+        <footer>
+          <div>همه داده ها از دیکشنری کامل هلدینگ فوربا مهر دریافت می‌شوند</div>
+          <br>
+          <div class="muted">نسخهٔ 1.0 — طراحی: راسان دیزاین</div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Config & helpers ===
+    const conf = {
+      datamuse: 'https://api.datamuse.com/sug?s=',
+      dictapi: 'https://api.dictionaryapi.dev/api/v2/entries/en/',
+      translate: (text) => `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=${encodeURIComponent(text)}`,
+      cacheTTL: 1000 * 60 * 60 * 24 * 7
+    }
+
+    const el = id => document.getElementById(id);
+    const q = el('q');
+    const suggestionsEl = el('suggestions');
+    const wordTitle = el('wordTitle');
+    const phoneticEl = el('phonetic');
+    const meaningsEl = el('meanings');
+    const playBtn = el('playBtn');
+    const translateBtn = el('translateBtn');
+
+    let state = { suggestions: [], lastQuery: '', currentEntry: null, translatedFor: null };
+
+    function debounce(fn, wait=220){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),wait);}};
+
+    function cacheSet(key, val){ const payload = { t:Date.now(), v:val }; try{ localStorage.setItem(key, JSON.stringify(payload)); }catch(e){} }
+    function cacheGet(key){ try{ const raw = localStorage.getItem(key); if(!raw) return null; const obj = JSON.parse(raw); if(Date.now() - obj.t > conf.cacheTTL) { localStorage.removeItem(key); return null } return obj.v }catch(e){return null} }
+
+    // suggestions
+    async function fetchSuggestions(term){ if(!term) { state.suggestions=[]; renderSuggestions(); return; }
+      const cacheKey = 'sug:'+term.toLowerCase(); const cached = cacheGet(cacheKey); if(cached) { state.suggestions = cached; renderSuggestions(); return; }
+      try{
+        const res = await fetch(conf.datamuse + encodeURIComponent(term));
+        const data = await res.json();
+        const items = data.map(d=>d.word);
+        state.suggestions = items;
+        cacheSet(cacheKey, items);
+        renderSuggestions();
+      }catch(e){ console.warn('sug err',e); state.suggestions = []; renderSuggestions(); }
+    }
+
+    function renderSuggestions(){ if(!state.suggestions || !state.suggestions.length){ suggestionsEl.innerHTML = '<div class="muted">پیشنهادها هنگام تایپ نمایش داده می‌شوند...</div>'; return } suggestionsEl.innerHTML = state.suggestions.slice(0,30).map(s=>`<div class="s-item" role="option" tabindex="0" onclick="lookup('${encodeURIComponent(s)}')">${s}<span class="muted">›</span></div>`).join(''); }
+
+    window.lookup = function(w){ q.value = decodeURIComponent(w); doSearch(); }
+
+    // dictionary lookup
+    async function lookupWordOnline(word){ const cacheKey = 'def:'+word.toLowerCase(); const cached = cacheGet(cacheKey); if(cached) return cached;
+      try{
+        const r = await fetch(conf.dictapi + encodeURIComponent(word));
+        const data = await r.json(); if(data.title) throw new Error('not found'); cacheSet(cacheKey,data); return data;
+      }catch(e){ console.warn('dict err',e); return null; }
+    }
+
+    async function translateToFa(text){ const cacheKey = 'tr:'+text; const c = cacheGet(cacheKey); if(c) return c; try{ const r = await fetch(conf.translate(text)); const data = await r.json(); const tr = data[0].map(p=>p[0]).join(''); cacheSet(cacheKey,tr); return tr; }catch(e){ return null; } }
+
+    async function doSearch(){ const word = q.value.trim(); if(!word) return; state.lastQuery = word; wordTitle.textContent = 'در حال بارگذاری...'; phoneticEl.textContent=''; meaningsEl.innerHTML = '<div class="muted">در حال گرفتن معنی...</div>';
+      const def = await lookupWordOnline(word);
+      if(!def){ meaningsEl.innerHTML = '<div class="muted">لغت یافت نشد.</div>'; wordTitle.textContent = word; phoneticEl.textContent=''; state.currentEntry = null; return; }
+      const entry = def[0]; state.currentEntry = entry; state.translatedFor = null;
+      wordTitle.textContent = entry.word || word; phoneticEl.textContent = entry.phonetic || (entry.phonetics && entry.phonetics[0]?.text) || '';
+
+      const parts = (entry.meanings || []).map(m=>{
+        const defs = (m.definitions||[]).map(d=>{
+          return `<div class="definition">• ${d.definition} ${d.synonyms?'<span class="muted">('+ (d.synonyms.slice(0,5).join(', ')) +')</span>':''}<div class="example">${d.example? '"'+d.example+'"':''}</div></div>`;
+        }).join(''); return `<div class="meaning"><div class="pos">${m.partOfSpeech}</div>${defs}</div>`;
+      }).join('');
+
+      meaningsEl.innerHTML = parts || '<div class="muted">معنی یافت نشد.</div>';
+
+      // audio
+      const audioUrl = entry.phonetics && entry.phonetics.find(p=>p.audio)?.audio;
+      playBtn.onclick = ()=> playPronunciation(audioUrl || entry.word);
+    }
+
+    async function playPronunciation(src){ try{
+      if(src && src.startsWith('http')){ new Audio(src).play(); return; }
+      const u = state.currentEntry?.word || q.value; if('speechSynthesis' in window){ const ut = new SpeechSynthesisUtterance(u); ut.lang='en-US'; speechSynthesis.speak(ut); }
+    }catch(e){console.warn('play err',e);} }
+
+    // translate button — only translates when clicked
+    translateBtn.addEventListener('click', async ()=>{
+      const entry = state.currentEntry; if(!entry) return alert('ابتدا واژه‌ای را جستجو کنید.');
+      // prevent re-translation if already translated for this entry
+      if(state.translatedFor === entry.word) return;
+      const firstDef = entry.meanings?.[0]?.definitions?.[0]?.definition || '';
+      if(!firstDef) return alert('تعریفی برای ترجمه یافت نشد.');
+      translateBtn.textContent = 'در حال ترجمه...';
+      const tr = await translateToFa(firstDef);
+      translateBtn.textContent = 'ترجمه';
+      if(tr){ const tdiv = document.createElement('div'); tdiv.className='meaning'; tdiv.innerHTML = `<div class='pos'>ترجمهٔ سریع (مثال اول)</div><div>${tr}</div>`; meaningsEl.prepend(tdiv); state.translatedFor = entry.word; }
+      else alert('خطا در ترجمه.');
+    });
+
+    // events
+    q.addEventListener('input', debounce((e)=>{ const v=e.target.value.trim(); if(!v) { suggestionsEl.innerHTML='<div class="muted">پیشنهادها هنگام تایپ نمایش داده می‌شوند...</div>'; return } fetchSuggestions(v); },180));
+    q.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ doSearch(); } });
+
+    
+
+    el('copyBtn').addEventListener('click', ()=>{ const txt = (state.currentEntry?.word || q.value) + '\n' + meaningsEl.innerText; navigator.clipboard.writeText(txt); alert('کپی شد'); });
+    el('shareBtn').addEventListener('click', ()=>{ if(navigator.share){ navigator.share({title:q.value, text:meaningsEl.innerText}).catch(()=>{}); } else { prompt('متن برای اشتراک (کپی کنید):', (state.currentEntry?.word || q.value) + '\n' + meaningsEl.innerText); } });
+
+    el('savePDF').addEventListener('click', ()=>{ const w = state.currentEntry?.word || q.value; if(!w) return alert('ابتدا یک لغت را جستجو کنید'); const html = `<h1>${w}</h1><pre>${meaningsEl.innerText}</pre>`; const win = window.open('','_blank'); win.document.write(html); win.print(); win.document.close(); });
+
+    // accessibility keyboard nav for suggestions
+    suggestionsEl.addEventListener('keydown', (e)=>{ const items = Array.from(suggestionsEl.querySelectorAll('.s-item')); const idx = items.findIndex(x=>x===document.activeElement); if(e.key==='ArrowDown'){ e.preventDefault(); const next = items[idx+1]||items[0]; next?.focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); const prev = items[idx-1]||items[items.length-1]; prev?.focus(); } if(e.key==='Enter'){ document.activeElement.click(); } });
+
+    // preload demo word
+    (async function(){ const demo = ['brave','serene','curious','swift','novel']; const pick = demo[Math.floor(Math.random()*demo.length)]; try{ await fetchSuggestions(pick); }catch(e){} })();
+
+    // expose helpers for debugging
+    window._dict = { lookupWordOnline, fetchSuggestions, cacheGet, cacheSet };
+  </script>
+</body>
+</html>
